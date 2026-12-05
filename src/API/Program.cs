@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Domain.Entities;
 using Infrastructure.Database;
+using Services;
 using Services.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Diagnostics;
@@ -10,7 +11,7 @@ namespace API;
 
 sealed class Program
 {
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
         var connectionString = builder.Configuration.GetConnectionString("AppDatabase");
@@ -60,6 +61,17 @@ sealed class Program
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             db.Database.ExecuteSqlRaw("CREATE EXTENSION IF NOT EXISTS citext;");
             db.Database.Migrate();
+        }
+
+        using (var context = AppDbContextFactory.CreateContext())
+        {
+            var workflowRules = await WorkflowEngine.GetWorkflowRules(context);
+
+            if (workflowRules.Count == 0)
+            {
+                await WorkflowEngine.CreateWorkflowRules(context);
+                await context.SaveChangesAsync();
+            }
         }
 
         app.UseExceptionHandler(errorApp =>

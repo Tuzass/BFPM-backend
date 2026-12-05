@@ -82,7 +82,7 @@ public static class WorkflowEngine
             new(35, Trigger.ProjectStatusChanged, State.ProjectStatusActive),
 
             new(36, Trigger.ProjectStatusChanged, State.ProjectStatusOnHold),
-            new(37, Trigger.ProjectStatusChanged, State.ProjectStatusOnHold),
+            new(37, Trigger.ProjectStatusChanged, State.ProjectStatusArchived),
 
             new(38, Trigger.ProjectStatusChanged, State.ProjectStatusCompleted)
         ];
@@ -274,7 +274,6 @@ public static class WorkflowEngine
     public static async Task<List<WorkflowRule>> GetWorkflowRules(AppDbContext context)
     {
         return await context.WorkflowRules.ToListAsync();
-
     }
 
     public static async Task<List<SystemAction>> GetSystemActions(AppDbContext context)
