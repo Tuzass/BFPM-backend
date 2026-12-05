@@ -64,14 +64,8 @@ public class UserController: ControllerBase
         using (var context = AppDbContextFactory.CreateContext())
         {
             var projects = await DomainService.GetProjectsByUser(context, id);
-            
-            List<int> projectIDs = [];
-            foreach (var project in projects)
-            {
-                projectIDs.Add(project.ID);
-            }
-
-            return Ok(new {project_ids = projectIDs});
+            var projectIDs = projects.Select(p => p.ID).ToList();
+            return Ok(projectIDs);
         }
     }
 
