@@ -92,8 +92,10 @@ public class ProjectController: ControllerBase
 
     [Authorize]
     [HttpPost("batch")]
-    public async Task<IActionResult> GetProjectBatch([FromBody] List<int> projectIDs)
+    public async Task<IActionResult> GetProjectBatch([FromBody] GetProjectBatchRequest request)
     {
+        Console.WriteLine($"Batch IDs: {String.Join(", ", request.IDs)}");
+        
         var user = await _userManager.GetUserAsync(User);
 
         if (user is null)
@@ -101,12 +103,12 @@ public class ProjectController: ControllerBase
             throw new InexistentUserException();
         }
 
-        if (projectIDs.Count == 0)
+        if (request.IDs.Count == 0)
         {
-            return Ok(new {projects = new List<ProjectResponse>()});
+            return Ok(new List<ProjectResponse>());
         }
 
-        if (projectIDs.Count > 100)
+        if (request.IDs.Count > 100)
         {
             return BadRequest("Please make sure your ID list contains 100 or less elements.");
         }
@@ -115,7 +117,7 @@ public class ProjectController: ControllerBase
         {
             List<ProjectResponse> projectResponses = [];
             
-            foreach (var id in projectIDs.Distinct())
+            foreach (var id in request.IDs.Distinct())
             {
                 if (id <= 0)
                 {
@@ -133,7 +135,7 @@ public class ProjectController: ControllerBase
                 }
             }
 
-            return Ok(new {projects = projectResponses});
+            return Ok(projectResponses);
         }
     }
 
