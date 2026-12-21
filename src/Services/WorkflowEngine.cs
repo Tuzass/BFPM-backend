@@ -786,7 +786,7 @@ public static class WorkflowEngine
         triggers.AddRange(GetTriggersFromActionType(userAction.ActionType, userAction.TargetType, userAction.RelatedEntityType, userAction.Change));
 
         int i = 0;
-        while (true)
+        while (i < triggers.Count)
         {
             var trigger = triggers[i];
             var states = await GetStatesFromTriggerAndAction(context, trigger, userAction.TargetID, userAction.RelatedEntityID, userAction.Change);
@@ -808,10 +808,6 @@ public static class WorkflowEngine
             }
 
             i++;
-            if (i == triggers.Count)
-            {
-                break;
-            }
         }
 
         return issuedActions;

@@ -61,6 +61,7 @@ public class ActionController: ControllerBase
     [HttpPost]
     public async Task<IActionResult> CreateAction([FromBody] CreateActionRequest request)
     {
+        Console.WriteLine($"ActionType: {request.ActionType}, ProjectID: {request.ProjectID}");
         var user = await _userManager.GetUserAsync(User);
 
         if (user is null)
@@ -99,7 +100,8 @@ public class ActionController: ControllerBase
                         throw new Services.Exceptions.UnauthorizedAccessException();
                     }
 
-                    if (!await DomainService.IsUserAssignedToProject(context, user.Id, project.ID))
+                    if (!await DomainService.IsUserAssignedToProject(context, user.Id, project.ID)
+                    && !await DomainService.IsProjectOwnedByUser(context, user.Id, project.ID))
                     {
                         throw new Services.Exceptions.UnauthorizedAccessException();
                     }

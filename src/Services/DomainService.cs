@@ -17,6 +17,12 @@ public static class DomainService
             .AnyAsync(pa => pa.UserID == userID && pa.ProjectID == projectID);
     }
 
+    public static async Task<bool> IsProjectOwnedByUser(AppDbContext context, int userID, int projectID)
+    {
+        return await context.Projects
+            .AnyAsync(p => p.ID == projectID && p.OwnerID == userID);
+    }
+
     public static async Task<bool> IsUserProjectManager(AppDbContext context, int userID, int projectID)
     {
         var project = await GetProjectByID(context, projectID);
